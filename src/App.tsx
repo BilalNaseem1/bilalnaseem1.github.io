@@ -43,11 +43,11 @@ type Post = { slug: string; title: string; description: string; date: string; ti
 const makePost = (meta: Omit<Post, 'time' | 'blocks'>, source: string): Post => ({ ...meta, time: readingTime(source), blocks: parseMarkdown(source) })
 const posts: Post[] = [
   makePost({
-    slug: 'airflow-stock-tracker', title: 'I Built a Stock Price Tracker with yfinance', description: 'A daily Airflow pipeline for 5 US stocks — and the scheduling concept every tutorial glosses over.', date: '2026-05-24', tags: ['Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline', project: true,
+    slug: 'airflow-stock-tracker', title: 'I Built a Stock Price Tracker with yfinance', description: 'A daily Airflow pipeline for 5 US stocks — and the scheduling concept every tutorial glosses over.', date: '2026-05-24', tags: ['Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline',
     links: { github: 'https://github.com/BilalNaseem1/airflow-projects', medium: 'https://medium.com/@bilalnaseem19/i-built-a-stock-price-tracker-with-yfinance-heres-what-logical-date-and-idempotent-upserts-actually-mean' },
   }, stockTracker),
   makePost({
-    slug: 'airflow-weather-pipeline', title: 'Airflow in Practice: Docker Networking, XComs, and the Decisions Nobody Explains', description: 'A real-world Karachi weather pipeline: Docker, Airflow, Postgres, and every mistake along the way.', date: '2026-05-23', tags: ['Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline', project: true,
+    slug: 'airflow-weather-pipeline', title: 'Airflow in Practice: Docker Networking, XComs, and the Decisions Nobody Explains', description: 'A real-world Karachi weather pipeline: Docker, Airflow, Postgres, and every mistake along the way.', date: '2026-05-23', tags: ['Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline',
     links: { github: 'https://github.com/BilalNaseem1/airflow-projects', medium: 'https://medium.com/@bilalnaseem19/i-built-my-first-data-pipeline-heres-what-nobody-tells-you-337bfce5ca47' },
   }, weatherPipeline),
 ]
@@ -182,7 +182,7 @@ function Blog() {
   const [search, setSearch] = useState('')
   const topics = ['All topics', ...new Set(posts.flatMap((post) => post.tags))]
   const filtered = posts.filter((post) => (topic === 'All topics' || post.tags.includes(topic)) && [post.title, post.description, ...post.tags].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
-  return <section className="max-w-[850px] pb-16">
+  return <section className="max-w-[960px] pb-16">
     <PageIntro label="Field notes / Blog" title="Writing" description="Notes on data engineering, distributed systems, and making AI useful in production."/>
     <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
       {topics.map((tag) => <button key={tag} type="button" aria-pressed={topic === tag} onClick={() => setTopic(tag)} className={`min-h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors ${topic === tag ? 'border-accent bg-tint text-accent' : 'border-line bg-panel text-muted hover:text-accent'}`}>{tag}</button>)}
@@ -201,7 +201,7 @@ function ProjectCard({ post }: { post: Post }) {
       <p className="mb-3 mt-1.5 text-sm leading-6 text-muted">{post.description}</p>
       <Tags tags={post.tags}/>
     </div>
-    <a href={`#/blog/${post.slug}`} aria-label={`Read case study: ${post.title}`} className="col-start-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold text-accent hover:underline sm:col-start-3">Read case study <Icon name="external" size={16}/></a>
+    <a href={`#/blog/${post.slug}`} aria-label={`Read more: ${post.title}`} className="col-start-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-semibold text-accent hover:underline sm:col-start-3">Read more <Icon name="external" size={16}/></a>
   </article>
 }
 
@@ -213,6 +213,7 @@ function Projects() {
   const filtered = projects.filter((post) => (topic === 'All topics' || post.tags.includes(topic)) && [post.title, post.description, ...post.tags].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
   return <section className="max-w-[960px] pb-16">
     <PageIntro label="Selected work / Projects" title="Projects" description="Case studies on the data and AI systems I’ve built, with notes on the choices behind them."/>
+    {projects.length === 0 ? <p className="border-t border-line py-8 text-muted">Projects are on the way. In the meantime, <a href="#/blog" className="font-semibold text-accent hover:underline">read the blog</a>.</p> : <>
     <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by topic">
       {topics.map((tag) => <button key={tag} type="button" aria-pressed={topic === tag} onClick={() => setTopic(tag)} className={`min-h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors ${topic === tag ? 'border-accent bg-tint text-accent' : 'border-line bg-panel text-muted hover:text-accent'}`}>{tag}</button>)}
     </div>
@@ -221,6 +222,7 @@ function Projects() {
     {filtered.length ? <div className="grid gap-2.5">
       {filtered.map((post) => <ProjectCard key={post.slug} post={post}/>)}
     </div> : <div className="py-8 text-muted"><p>No projects match your filters.</p><button type="button" className="mt-3 min-h-11 rounded-sm text-sm font-semibold text-accent hover:underline" onClick={() => { setTopic('All topics'); setSearch('') }}>Clear filters</button></div>}
+    </>}
   </section>
 }
 
