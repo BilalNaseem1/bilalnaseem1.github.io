@@ -36,7 +36,8 @@ const tools = ['Python', 'SQL', 'Apache Kafka', 'Apache Spark', 'dbt', 'Airflow'
 const resumeUrl = 'https://drive.google.com/uc?export=download&id=1ibZELb367O-dggeiauMezjrKfrz3118z' // Direct-download link to the CV on Google Drive
 const contactEmail = 'alex.morgan@example.com' // Replace with your recruiting contact address.
 const linkedInProfileUrl = 'https://www.linkedin.com/in/bilalnaseem1/'
-const profile = { photo: `${import.meta.env.BASE_URL}profile.jpg`, initials: 'BN' }
+// Profile photo — hidden for now. To restore it, uncomment this line, the photoFailed state in Home, and the avatar block in Home.
+// const profile = { photo: `${import.meta.env.BASE_URL}profile.jpg`, initials: 'BN' }
 
 type Post = { slug: string; title: string; description: string; date: string; time: number; tags: string[]; art: 'pipeline' | 'retrieval'; blocks: Block[]; links?: { github?: string; medium?: string } }
 const makePost = (meta: Omit<Post, 'time' | 'blocks'>, source: string): Post => ({ ...meta, time: readingTime(source), blocks: parseMarkdown(source) })
@@ -102,14 +103,16 @@ function PostRow({ post }: { post: Post }) {
 }
 
 function Home() {
-  const [photoFailed, setPhotoFailed] = useState(false)
+  // const [photoFailed, setPhotoFailed] = useState(false)
   return <>
     <section aria-labelledby="welcome" className="grid items-center gap-10 pb-14 pt-12 sm:pb-[66px] sm:pt-[76px] lg:grid-cols-[1.06fr_1fr] lg:gap-[62px]">
       <div>
         <div className="mb-5 flex items-center gap-4">
+          {/* Profile photo avatar — hidden for now.
           <div className="grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-full border border-art-line bg-tint text-xl font-semibold text-accent ring-1 ring-line ring-offset-2 ring-offset-page">
             {photoFailed ? <span aria-hidden="true">{profile.initials}</span> : <img src={profile.photo} alt="Bilal Naseem" width={76} height={76} onError={() => setPhotoFailed(true)} className="size-full origin-top scale-[1.7] object-cover"/>}
           </div>
+          */}
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-700 [[data-theme=dark]_&]:text-emerald-300"><span className="size-1.5 shrink-0 rounded-full bg-emerald-500" /> Open to opportunities</div>
           </div>
