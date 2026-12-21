@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Inline, parseMarkdown, readingTime, type Block } from './markdown'
+import stockTracker from './posts/airflow-stock-tracker.md?raw'
+import weatherPipeline from './posts/airflow-weather-pipeline.md?raw'
 
 const icons = {
   layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
@@ -33,47 +36,19 @@ const tools = ['Python', 'SQL', 'Apache Kafka', 'Apache Spark', 'dbt', 'Airflow'
 const resumeUrl: string | null = null // Set to the location of your PDF to replace the example.
 const contactEmail = 'alex.morgan@example.com' // Replace with your recruiting contact address.
 const linkedInProfileUrl = '' // Add your public LinkedIn profile URL here.
-const profile = { photo: `${import.meta.env.BASE_URL}sample-portrait.png`, initials: 'BN' }
+const profile = { photo: `${import.meta.env.BASE_URL}profile.jpg`, initials: 'BN' }
 
-type Block =
-  | { type: 'heading' | 'subheading' | 'paragraph' | 'note'; text: string }
-  | { type: 'list'; items: string[] }
-  | { type: 'figure'; caption: string; src?: string; alt: string }
-type Post = { slug: string; title: string; description: string; date: string; time: number; tags: string[]; art: 'pipeline' | 'retrieval'; blocks: Block[] }
+type Post = { slug: string; title: string; description: string; date: string; time: number; tags: string[]; art: 'pipeline' | 'retrieval'; blocks: Block[]; links?: { github?: string; medium?: string } }
+const makePost = (meta: Omit<Post, 'time' | 'blocks'>, source: string): Post => ({ ...meta, time: readingTime(source), blocks: parseMarkdown(source) })
 const posts: Post[] = [
-  {
-    slug: 'streaming-with-kafka', title: 'Building a real-time pipeline with Kafka', description: 'From event ingestion to analytics-ready tables, with a closer look at replay and recovery.', date: '2025-05-22', time: 6, tags: ['Project', 'Kafka', 'Data Engineering'], art: 'pipeline',
-    blocks: [
-      { type: 'paragraph', text: 'A streaming pipeline is easy to demo when everything goes right. I wanted to build one that was just as easy to reason about when consumers fell behind, events arrived late, or a downstream table needed to be rebuilt.' },
-      { type: 'heading', text: 'The architecture' },
-      { type: 'paragraph', text: 'Producers publish events to Kafka with stable keys and schema versions. A consumer validates those events and writes them to a staging table before transformations publish the data for analytics. The two stages can move independently, which makes failures easier to isolate.' },
-      { type: 'figure', alt: 'Data sources flow into a processing layer that feeds models and analytics.', caption: 'Figure 1. Data sources feed a shared processing layer before the results reach downstream consumers.' },
-      { type: 'heading', text: 'Designing for replay' },
-      { type: 'list', items: ['Use a stable event ID so downstream writes can be safely repeated.', 'Keep event time distinct from processing time so late arrivals are visible.', 'Treat lag and error rates as signals that should reach someone who can act.'] },
-      { type: 'note', text: 'The recovery path is part of the pipeline, not a runbook you write after it breaks.' },
-    ],
-  },
-  {
-    slug: 'evaluating-rag', title: 'A practical approach to evaluating RAG', description: 'A small retrieval evaluation harness for measuring what actually improves an answer.', date: '2025-04-16', time: 8, tags: ['Project', 'AI Engineering', 'RAG'], art: 'retrieval',
-    blocks: [
-      { type: 'paragraph', text: 'Changing an embedding model or chunk size can make a retrieval demo feel better without reliably improving it. I built a small evaluation harness to compare those changes on the same set of questions.' },
-      { type: 'heading', text: 'Start with a useful question set' },
-      { type: 'paragraph', text: 'I grouped questions into direct lookups, questions that need evidence from multiple documents, and questions the collection cannot answer. The last group helps catch a system that answers confidently when it should abstain.' },
-      { type: 'figure', alt: 'A shared processing stage connects inputs to model and analytics outputs.', caption: 'Figure 1. A shared evaluation stage makes retrieval and answer quality easier to compare.' },
-      { type: 'heading', text: 'Measure retrieval and answers separately' },
-      { type: 'list', items: ['Check whether the first few retrieved passages contain the necessary evidence.', 'Review whether an answer stays grounded in the passages it cites.', 'Save experiment settings with each result so comparisons remain reproducible.'] },
-    ],
-  },
-  {
-    slug: 'boring-data-models', title: 'In praise of boring data models', description: 'Why clear grain, consistent naming, and a few good tests beat clever abstractions.', date: '2025-03-05', time: 5, tags: ['Data Engineering', 'dbt'], art: 'pipeline',
-    blocks: [
-      { type: 'paragraph', text: 'My favorite data models are easy to explain on a whiteboard. A reader should be able to tell what one row means, which keys connect to other models, and where to look when a number changes.' },
-      { type: 'heading', text: 'Write down the grain first' },
-      { type: 'paragraph', text: 'A single sentence such as “one row per order per day” exposes assumptions before they turn into joins. Add a uniqueness test for the columns that define that sentence.' },
-      { type: 'subheading', text: 'Choose tests that explain failures' },
-      { type: 'paragraph', text: 'A failing test should point to a business rule or a dependency, not just a number out of range. Start with keys, relationships, and the invariants people already depend on.' },
-    ],
-  },
+  makePost({
+    slug: 'airflow-stock-tracker', title: 'I Built a Stock Price Tracker with yfinance', description: 'A daily Airflow pipeline for 5 US stocks — and the scheduling concept every tutorial glosses over.', date: '2026-05-24', tags: ['Project', 'Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline',
+    links: { github: 'https://github.com/BilalNaseem1/airflow-projects', medium: 'https://medium.com/@bilalnaseem19/i-built-a-stock-price-tracker-with-yfinance-heres-what-logical-date-and-idempotent-upserts-actually-mean' },
+  }, stockTracker),
+  makePost({
+    slug: 'airflow-weather-pipeline', title: 'Airflow in Practice: Docker Networking, XComs, and the Decisions Nobody Explains', description: 'A real-world Karachi weather pipeline: Docker, Airflow, Postgres, and every mistake along the way.', date: '2026-05-23', tags: ['Project', 'Airflow', 'Data Engineering', 'Docker', 'PostgreSQL'], art: 'pipeline',
+    links: { github: 'https://github.com/BilalNaseem1/airflow-projects', medium: 'https://medium.com/@bilalnaseem19/i-built-my-first-data-pipeline-heres-what-nobody-tells-you-337bfce5ca47' },
+  }, weatherPipeline),
 ]
 
 const container = 'mx-auto w-full max-w-[1168px] px-5 sm:px-8 lg:px-10'
@@ -166,7 +141,7 @@ function Home() {
       <div>
         <div className="mb-5 flex items-center gap-4">
           <div className="grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-full border border-art-line bg-tint text-xl font-semibold text-accent ring-1 ring-line ring-offset-2 ring-offset-page">
-            {photoFailed ? <span aria-hidden="true">{profile.initials}</span> : <img src={profile.photo} alt="" width={76} height={76} onError={() => setPhotoFailed(true)} className="size-full object-cover"/>}
+            {photoFailed ? <span aria-hidden="true">{profile.initials}</span> : <img src={profile.photo} alt="Bilal Naseem" width={76} height={76} onError={() => setPhotoFailed(true)} className="size-full origin-top scale-[1.7] object-cover"/>}
           </div>
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-700 [[data-theme=dark]_&]:text-emerald-300"><span className="size-1.5 shrink-0 rounded-full bg-emerald-500" /> Open to opportunities</div>
@@ -291,16 +266,23 @@ function Article({ post }: { post: Post }) {
       <h1 className="text-4xl font-bold leading-[1.16] tracking-[-0.038em] sm:text-[46px]">{post.title}</h1>
       <p className="mb-4 mt-4 text-sm text-muted"><time dateTime={post.date}>{dateLabel(post.date)}</time><span aria-hidden="true"> · </span>{post.time} min read</p>
       <Tags tags={post.tags}/>
+      {post.links && <div className="mt-4 flex flex-wrap gap-x-5">
+        {post.links.github && <a href={post.links.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">Code on GitHub <Icon name="external" size={15}/><span className="sr-only"> (opens in a new tab)</span></a>}
+        {post.links.medium && <a href={post.links.medium} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">Read on Medium <Icon name="external" size={15}/><span className="sr-only"> (opens in a new tab)</span></a>}
+      </div>}
     </header>
     <div className="space-y-4 text-base leading-[1.7]">
       {post.blocks.map((block, index) => {
         switch (block.type) {
-          case 'heading': return <h2 key={index} className="mt-8 text-2xl font-semibold leading-tight tracking-[-0.025em]">{block.text}</h2>
-          case 'subheading': return <h3 key={index} className="mt-6 text-xl font-semibold tracking-[-0.02em]">{block.text}</h3>
-          case 'paragraph': return <p key={index}>{block.text}</p>
-          case 'note': return <aside key={index} className="flex items-start gap-3 rounded-lg bg-tint p-4"><span className="mt-1 shrink-0 text-accent"><Icon name="spark" size={18}/></span><p>{block.text}</p></aside>
-          case 'list': return <ul key={index} className="list-disc space-y-1 pl-7">{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
+          case 'heading': return <h2 key={index} className="mt-8 text-2xl font-semibold leading-tight tracking-[-0.025em]"><Inline text={block.text}/></h2>
+          case 'subheading': return <h3 key={index} className="mt-6 text-xl font-semibold tracking-[-0.02em]"><Inline text={block.text}/></h3>
+          case 'paragraph': return <p key={index}><Inline text={block.text}/></p>
+          case 'note': return <aside key={index} className="flex items-start gap-3 rounded-lg bg-tint p-4"><span className="mt-1 shrink-0 text-accent"><Icon name="spark" size={18}/></span><p><Inline text={block.text}/></p></aside>
+          case 'list': return <ul key={index} className="list-disc space-y-1 pl-7">{block.items.map((item) => <li key={item}><Inline text={item}/></li>)}</ul>
           case 'figure': return <figure key={index} className="my-7">{block.src ? <ArticleImage src={block.src} alt={block.alt}/> : <div role="img" aria-label={block.alt}><PipelineArt variant={post.art}/></div>}<figcaption className="mt-2 text-center text-sm leading-6 text-muted">{block.caption}</figcaption></figure>
+          case 'code': return <pre key={index} className="overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-[13px] leading-6"><code aria-label={block.lang ? `${block.lang} code` : undefined}>{block.code}</code></pre>
+          case 'table': return <div key={index} className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm"><thead><tr>{block.head.map((cell, i) => <th key={i} scope="col" className="border-b border-line px-3 py-2 font-semibold"><Inline text={cell}/></th>)}</tr></thead><tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i} className="border-b border-line px-3 py-2 text-muted"><Inline text={cell}/></td>)}</tr>)}</tbody></table></div>
+          case 'divider': return <hr key={index} className="my-8 border-line"/>
         }
       })}
     </div>
