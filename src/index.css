@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-notion: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-tint: var(--tint);
+  --color-chip: var(--chip);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-hover: var(--accent-hover);
+  --color-art: var(--art);
+  --color-art-line: var(--art-line);
+  --color-art-ink: var(--art-ink);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+    --page: #f8f9fb;
+    --panel: #ffffff;
+    --ink: #182236;
+    --muted: #48566c;
+    --line: #dbe1eb;
+    --tint: #e8eef8;
+    --chip: #eef1f6;
+    --accent: #345684;
+    --accent-fill: #345684;
+    --accent-hover: #253e62;
+    --art: #edf2f9;
+    --art-line: #d5deed;
+    --art-glow: #d8e5f6;
+    --art-ink: #3e5a82;
+    --node: #f9fbff;
+    --node-line: #a6b9d5;
+    --art-core: #2b4770;
+    --art-glyph: #dbe9ff;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #1b1b1b;
+    --panel: #1b2331;
+    --ink: #edf2fa;
+    --muted: #b6c2d5;
+    --line: #39455a;
+    --tint: #263750;
+    --chip: #2b3547;
+    --accent: #abc9f5;
+    --accent-fill: #365b8d;
+    --accent-hover: #41699f;
+    --art: #1b283d;
+    --art-line: #35465f;
+    --art-glow: #2c415f;
+    --art-ink: #abc9f5;
+    --node: #263750;
+    --node-line: #6984ac;
+    --art-core: #365b8d;
+    --art-glyph: #e7f0ff;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

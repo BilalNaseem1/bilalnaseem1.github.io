@@ -1,0 +1,10 @@
+{
+  "description": "A data and AI engineer portfolio for recruiters, featuring a resume, project highlights, and Notion-style blog posts with topic tags and dark or light mode.",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
