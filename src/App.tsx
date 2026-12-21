@@ -33,9 +33,9 @@ const experience = [
   { role: 'Data Engineer', company: 'Meridian Labs', date: '2021 – 2023', description: 'Developed reliable batch pipelines and dimensional models to make product and business data easier to use.' },
 ]
 const tools = ['Python', 'SQL', 'Apache Kafka', 'Apache Spark', 'dbt', 'Airflow', 'PostgreSQL', 'Docker', 'AWS', 'LangChain']
-const resumeUrl: string | null = null // Set to the location of your PDF to replace the example.
+const resumeUrl = 'https://drive.google.com/uc?export=download&id=1ibZELb367O-dggeiauMezjrKfrz3118z' // Direct-download link to the CV on Google Drive
 const contactEmail = 'alex.morgan@example.com' // Replace with your recruiting contact address.
-const linkedInProfileUrl = '' // Add your public LinkedIn profile URL here.
+const linkedInProfileUrl = 'https://www.linkedin.com/in/bilalnaseem1/'
 const profile = { photo: `${import.meta.env.BASE_URL}profile.jpg`, initials: 'BN' }
 
 type Post = { slug: string; title: string; description: string; date: string; time: number; tags: string[]; art: 'pipeline' | 'retrieval'; blocks: Block[]; links?: { github?: string; medium?: string } }
@@ -86,39 +86,6 @@ function PipelineArt({ variant = 'pipeline' }: { variant?: Post['art'] }) {
   </div>
 }
 
-function downloadResume() {
-  if (resumeUrl) {
-    const link = document.createElement('a')
-    link.href = resumeUrl
-    link.download = ''
-    link.click()
-    return
-  }
-  const lines = [
-    'Bilal Naseem', 'Data & AI Engineer', 'Sample resume - replace with your own information.', '',
-    'PROFILE', 'I build data pipelines and practical AI systems.', '', 'EXPERIENCE',
-    ...experience.flatMap((job) => [`${job.role} | ${job.company}`, job.date, ...(job.description.match(/.{1,77}(?:\s|$)|\S+?(?:\s|$)/g) ?? [job.description]).map((line) => line.trim()), '']),
-    'TOOLS', 'Python, SQL, Kafka, Spark, dbt, Airflow, PostgreSQL, Docker, AWS, LangChain',
-  ]
-  const escape = (line: string) => line.replace(/[^\x20-\x7E]/g, '-').replace(/[\\()]/g, '\\$&')
-  const stream = `BT /F1 12 Tf 17 TL 56 740 Td ${lines.map((line) => `(${escape(line)}) Tj T*`).join('\n')} ET`
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]
-  let pdf = '%PDF-1.4\n'
-  const offsets = objects.map((object, index) => {
-    const offset = pdf.length
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
-    return offset
-  })
-  const xref = pdf.length
-  pdf += `xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
-  const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'bilal-naseem-sample-resume.pdf'
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 function Tags({ tags }: { tags: string[] }) {
   return <ul aria-label="Topics" className="flex flex-wrap gap-2">{tags.map((tag) => <li key={tag} className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium ${tag === 'Project' ? 'bg-tint text-accent' : 'bg-chip text-muted'}`}>{tag}</li>)}</ul>
 }
@@ -151,13 +118,13 @@ function Home() {
         <p className="mt-3 text-[clamp(1.35rem,3vw,1.85rem)] font-medium tracking-[-0.035em] text-accent">Data &amp; AI Engineer</p>
         <p className="mt-[18px] max-w-[445px] text-base leading-[1.75] text-muted">I build reliable data pipelines and practical AI systems. I’m drawn to the space where distributed systems, clean data, and thoughtful engineering meet.</p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <button type="button" className={primary} onClick={downloadResume}><Icon name="download" size={17}/>Download résumé</button>
+          <a href={resumeUrl} className={primary}><Icon name="download" size={17}/>Download résumé</a>
           <a href={`mailto:${contactEmail}`} className={secondary}><Icon name="mail" size={17}/>Email me</a>
           <a href="#/projects" className={secondary}>View projects <Icon name="arrow" size={17}/></a>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <span className="inline-flex items-start gap-2 leading-6 [&>svg]:mt-1 [&>svg]:shrink-0"><Icon name="pin" size={16}/> Open to relocation across the Gulf, wider Middle East, EU, and North America</span>
-          <a href={linkedInProfileUrl || 'https://www.linkedin.com/'} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-accent hover:bg-tint hover:underline">
+          <a href={linkedInProfileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-accent hover:bg-tint hover:underline">
             LinkedIn <Icon name="external" size={15}/><span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
